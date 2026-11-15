@@ -163,7 +163,7 @@ function LinearAlgebra.eigen!(
     end
 end
 
-# 
+#
 function LinearAlgebra.eigen!(
         A::RealHermSymComplexHerm{<:STypes, <:StridedMatrix};
         alg::Algorithm = QRIteration(),
@@ -194,6 +194,45 @@ function LinearAlgebra.eigvals!(
         kwargs...
     )
     return geigvals!(A, alg; kwargs...)
+end
+
+function LinearAlgebra.eigen!(
+        A::StridedMatrix{T}, B::StridedMatrix{T};
+        sortby::Union{Function, Nothing} = eigsortby,
+        kwargs...
+    ) where {T <: STypes}
+    S = ggschur!(A, B; kwargs...)
+    if T <: Complex
+        λ = S.α ./ S.β
+    else
+        # copy the misguided practice of the StdLib
+        if all(isreal.(S.α))
+            λ = real.(S.α) ./ S.β
+        else
+            λ = S.α ./ S.β
+        end
+    end
+    V = _geigvecs(S.S, S.T, S.Z)
+    return GeneralizedEigen(sorteig!(λ, V, sortby)...)
+end
+
+function LinearAlgebra.eigvals!(
+        A::StridedMatrix{T}, B::StridedMatrix{T};
+        sortby::Union{Function, Nothing} = eigsortby,
+        kwargs...
+    ) where {T <: STypes}
+    S = ggschur!(A, B; wantQ = false, wantZ = false, kwargs...)
+    if T <: Complex
+        v = S.α ./ S.β
+    else
+        # copy the misguided practice of the StdLib
+        if all(isreal.(S.α))
+            v = real.(S.α) ./ S.β
+        else
+            v = S.α ./ S.β
+        end
+    end
+    return sorteig!(v, sortby)
 end
 
 # Some variants should be defined here for logical coherence, but not until

@@ -112,16 +112,35 @@ if piracy
                     @test issorted(λr)
                 end
             end
-            As = SymTridiagonal(rand(T,n), rand(T,n-1))
-            E = eigen(As)
-            λ = eigvals(As)
-            @test issorted(E.values)
-            @test issorted(λ)
-            Er = eigen(As, sortby=revsort)
-            λr = eigvals(As, sortby=revsort)
-            @test Er.values ≈ reverse(E.values)
-            @test λr ≈ reverse(λ)
         end
+
+        As = SymTridiagonal(rand(T,n), rand(T,n-1))
+        E = eigen(As)
+        λ = eigvals(As)
+        @test issorted(E.values)
+        @test issorted(λ)
+        Er = eigen(As, sortby=revsort)
+        λr = eigvals(As, sortby=revsort)
+        @test Er.values ≈ reverse(E.values)
+        @test λr ≈ reverse(λ)
+
+        Q,_ = qr(randn(T, n, n))
+        Z,_ = qr(randn(T, n, n))
+        A = rand(T, n, n)
+        A[1:n+1:end] .= 1:n
+        A = Q * triu(A) * Z
+        B = rand(T, n, n)
+        B[1:n+1:end] .= T(2) .^ collect(1:n)
+        B = Q * triu(B) * Z
+        E = eigen(A, B)
+        λ = eigvals(A, B)
+        v = eigvecs(A, B)
+        @test λ ≈ E.values
+        Er = eigen(A, B, sortby = revsort)
+        vr = eigvecs(A, B, sortby = revsort)
+        λr = eigvals(A, B, sortby = revsort)
+        @test Er.values ≈ reverse(E.values)
+        @test λr ≈ reverse(λ)
     end
 
     let T = Complex{BigFloat}
@@ -150,6 +169,25 @@ if piracy
                 end
             end
         end
+
+        Q,_ = qr(rand(T, n, n))
+        Z,_ = qr(rand(T, n, n))
+        A = rand(T, n, n)
+        A[1:n+1:end] .= 1:n
+        A = Q * triu(A) * Z
+        B = rand(T, n, n)
+        B[1:n+1:end] .= T(2) .^ collect(1:n)
+        B = Q * triu(B) * Z
+        E = eigen(A, B)
+        @test norm(A * E.vectors - B * E.vectors * Diagonal(E.values)) < sqrt(eps(real(T)))
+        λ = eigvals(A, B)
+        v = eigvecs(A, B)
+        @test λ ≈ E.values
+        Er = eigen(A, B, sortby = revsort)
+        vr = eigvecs(A, B, sortby = revsort)
+        λr = eigvals(A, B, sortby = revsort)
+        @test Er.values ≈ reverse(E.values)
+        @test λr ≈ reverse(λ)
     end
 
 
