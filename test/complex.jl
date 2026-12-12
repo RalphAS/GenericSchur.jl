@@ -18,6 +18,10 @@ function schurtest(A::Matrix{T}, tol; normal = false) where {T <: Complex}
     @test norm(I - S.Z * S.Z') / (n * ulp) < tol
     # test 4: S.values are e.v. of T
     @test all(csort(S.values) .== csort(diag(S.T)))
+    # test 5: same results w/o Z
+    S2 = GenericSchur.gschur(A; wantZ = false)
+    @test S2.T == S.T
+    @test S2.values == S.values
 
     # It is tempting to check eigenvalues against LAPACK eigvals(A)
     # for suitable types, but the comparison is misleading without

@@ -18,6 +18,12 @@ function gschurtest(
     @test norm(I - S.Q * S.Q') / (n * ulp) < tol
     # test 4: S.values are e.v. of T
     #    @test all(csort(S.values) .== csort(diag(S.T)))
+    # test 5: same results w/o Q,Z
+    S2 = GenericSchur.ggschur!(copy(A), copy(B); wantQ = false, wantZ = false)
+    @test S2.T == S.T
+    @test S2.S == S.S
+    @test S2.α == S.α
+    @test S2.β == S.β
 
     # It is tempting to check eigenvalues against LAPACK eigvals(A)
     # for suitable types, but the comparison is misleading without
@@ -57,6 +63,12 @@ function gschurtest(
     # test 3: S.Z and S.Q are unitary
     @test norm(I - S.Z * S.Z') / (n * ulp) < tol
     @test norm(I - S.Q * S.Q') / (n * ulp) < tol
+    # test 4: same results w/o Q,Z
+    S2 = GenericSchur.ggschur!(copy(A), copy(B); wantQ = false, wantZ = false)
+    @test S2.T == S.T
+    @test S2.S == S.S
+    @test S2.α == S.α
+    @test S2.β == S.β
 
     VR = geigvecs(S)
     evcheck = norm((A * VR) * diagm(0 => S.β) - (B * VR) * diagm(0 => S.α))
